@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>RG Family Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #12141a;
+      --card-bg: #1c202a;
+      --card-hover: #252b38;
+      --border: #2e3546;
+      --text-main: #f3f4f6;
+      --text-sub: #9ca3af;
+      --accent-game: #eab308;
+      --accent-app: #38bdf8;
+      --accent-mc: #34d399;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3rem 1.5rem 2rem;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.25rem;
+    }
+
+    .subtitle {
+      color: var(--accent-app);
+      font-size: 0.95rem;
+      font-weight: 600;
+    }
+
+    main {
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .section-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-sub);
+      margin-bottom: 0.75rem;
+      padding-left: 0.25rem;
+    }
+
+    .card-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.18s ease;
+    }
+
+    .card:hover {
+      background-color: var(--card-hover);
+      border-color: #3f475c;
+      transform: translateY(-2px);
+    }
+
+    .icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .card-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 0.15rem;
+    }
+
+    .card-desc {
+      font-size: 0.825rem;
+      color: var(--text-sub);
+      line-height: 1.3;
+    }
+
+    footer {
+      margin-top: auto;
+      padding-top: 3rem;
+      color: #4b5563;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>RG Family Hub</h1>
+    <div class="subtitle">rgfamily.app launcher</div>
+  </header>
+
+  <main>
+    <!-- Games Section -->
+    <section>
+      <div class="section-title">Games</div>
+      <div class="card-grid">
+        <a href="https://scrapple.rgfamily.app" class="card">
+          <div class="icon-box">🔤</div>
+          <div class="card-info">
+            <span class="card-title">Scrapple</span>
+            <span class="card-desc">Private ad-free multiplayer word game</span>
+          </div>
+        </a>
+
+        <a href="https://idler1.rgfamily.app" class="card">
+          <div class="icon-box">🚀</div>
+          <div class="card-info">
+            <span class="card-title">Idler1</span>
+            <span class="card-desc">Deep-space mothership &amp; fleet progression</span>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- Apps & Management Section -->
+    <section>
+      <div class="section-title">Apps &amp; Server Control</div>
+      <div class="card-grid">
+        <a href="https://calendar.rgfamily.app" class="card">
+          <div class="icon-box">📅</div>
+          <div class="card-info">
+            <span class="card-title">Family Calendar</span>
+            <span class="card-desc">Shared household schedule &amp; events</span>
+          </div>
+        </a>
+
+        <!-- Minecraft Dashboard Link (points to mc.rgfamily.app or http://localhost:3006 locally) -->
+        <a href="https://mc.rgfamily.app" class="card">
+          <div class="icon-box">⛏️</div>
+          <div class="card-info">
+            <span class="card-title">Minecraft Server</span>
+            <span class="card-desc">Java 26.2 status, RAM &amp; live console control</span>
+          </div>
+        </a>
+
+        <!-- Avorion Launcher Link (points to avorion.rgfamily.app) -->
+        <a href="https://avorion.rgfamily.app" class="card">
+          <div class="icon-box">🛸</div>
+          <div class="card-info">
+            <span class="card-title">Avorion Server</span>
+            <span class="card-desc">Barnes World launch, status &amp; server control</span>
+          </div>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    rgfamily.app • Local server &amp; cloud services
+  </footer>
+
+</body>
+</html>

@@ -18,6 +18,12 @@
       --accent-game: #eab308;
       --accent-app: #38bdf8;
       --accent-mc: #34d399;
+      --badge-amber-bg: rgba(245, 158, 11, 0.14);
+      --badge-amber-border: rgba(245, 158, 11, 0.38);
+      --badge-amber-text: #fbbf24;
+      --badge-red-bg: rgba(239, 68, 68, 0.16);
+      --badge-red-border: rgba(239, 68, 68, 0.42);
+      --badge-red-text: #f87171;
     }
 
     * {
@@ -63,6 +69,19 @@
       gap: 2rem;
     }
 
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 0.75rem;
+      padding: 0 0.25rem;
+    }
+
+    .section-header .section-title {
+      margin-bottom: 0;
+      padding-left: 0;
+    }
+
     .section-title {
       font-size: 0.75rem;
       font-weight: 700;
@@ -71,6 +90,166 @@
       color: var(--text-sub);
       margin-bottom: 0.75rem;
       padding-left: 0.25rem;
+    }
+
+    .vitals-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vitals-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #4b5563;
+      transition: background-color 0.25s ease;
+    }
+
+    .vitals-dot.is-live {
+      background-color: var(--accent-mc);
+    }
+
+    .vitals-dot.is-error {
+      background-color: var(--badge-red-text);
+    }
+
+    .vitals-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1rem 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .vitals-top-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.15rem;
+    }
+
+    .vital-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+
+    .vital-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-sub);
+    }
+
+    .vital-value-row {
+      display: flex;
+      align-items: center;
+      min-height: 1.8rem;
+    }
+
+    .vital-value {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .temp-badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      padding: 0.12rem 0;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, padding 0.2s ease;
+    }
+
+    .temp-badge.is-muted {
+      color: var(--text-sub);
+    }
+
+    .temp-badge.is-warm {
+      background-color: var(--badge-amber-bg);
+      border-color: var(--badge-amber-border);
+      color: var(--badge-amber-text);
+      padding: 0.12rem 0.55rem;
+      font-size: 1.05rem;
+    }
+
+    .temp-badge.is-hot {
+      background-color: var(--badge-red-bg);
+      border-color: var(--badge-red-border);
+      color: var(--badge-red-text);
+      padding: 0.12rem 0.55rem;
+      font-size: 1.05rem;
+    }
+
+    .vital-divider {
+      height: 1px;
+      background-color: rgba(255, 255, 255, 0.06);
+    }
+
+    .vital-mem {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .vital-mem-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .vital-mem-value {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vital-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .vital-bar {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.45s ease, background-color 0.25s ease;
+    }
+
+    .vital-bar-cpu {
+      background-color: var(--accent-app);
+    }
+
+    .vital-bar-temp {
+      background-color: var(--accent-mc);
+    }
+
+    .vital-bar-mem {
+      background-color: var(--accent-mc);
+    }
+
+    .vital-bar.is-warm {
+      background-color: #f59e0b;
+    }
+
+    .vital-bar.is-hot {
+      background-color: #ef4444;
     }
 
     .card-grid {
@@ -146,6 +325,53 @@
   </header>
 
   <main>
+    <!-- System Vitals (30s Avg) Section -->
+    <section aria-label="System Vitals">
+      <div class="section-header">
+        <div class="section-title">System Vitals (30s Avg)</div>
+        <div class="vitals-status">
+          <span class="vitals-dot" id="vitals-dot" aria-hidden="true"></span>
+          <span id="vitals-updated">Loading…</span>
+        </div>
+      </div>
+
+      <div class="vitals-card">
+        <div class="vitals-top-row">
+          <div class="vital-stat">
+            <span class="vital-label">CPU Load</span>
+            <div class="vital-value-row">
+              <span class="vital-value" id="vital-cpu-load">--%</span>
+            </div>
+            <div class="vital-track">
+              <div class="vital-bar vital-bar-cpu" id="vital-cpu-bar"></div>
+            </div>
+          </div>
+
+          <div class="vital-stat">
+            <span class="vital-label">CPU Package Temp</span>
+            <div class="vital-value-row">
+              <span class="vital-value temp-badge is-muted" id="vital-cpu-temp">--°C</span>
+            </div>
+            <div class="vital-track">
+              <div class="vital-bar vital-bar-temp" id="vital-temp-bar"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="vital-divider"></div>
+
+        <div class="vital-mem">
+          <div class="vital-mem-header">
+            <span class="vital-label">Memory Utilization</span>
+            <span class="vital-mem-value" id="vital-mem-text">-- / -- GB (--%)</span>
+          </div>
+          <div class="vital-track">
+            <div class="vital-bar vital-bar-mem" id="vital-mem-bar"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Games Section -->
     <section>
       <div class="section-title">Games</div>
@@ -204,6 +430,146 @@
   <footer>
     rgfamily.app • Local server &amp; cloud services
   </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var REFRESH_MS = 30000;
+      var FETCH_TIMEOUT_MS = 8000;
+
+      var els = {
+        dot: document.getElementById('vitals-dot'),
+        updated: document.getElementById('vitals-updated'),
+        cpuLoad: document.getElementById('vital-cpu-load'),
+        cpuBar: document.getElementById('vital-cpu-bar'),
+        cpuTemp: document.getElementById('vital-cpu-temp'),
+        tempBar: document.getElementById('vital-temp-bar'),
+        memText: document.getElementById('vital-mem-text'),
+        memBar: document.getElementById('vital-mem-bar')
+      };
+
+      var inFlight = false;
+      var lastFetchAt = 0;
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function setBarLevel(el, baseClass, pct, warnAt, hotAt) {
+        el.style.width = clamp(pct, 0, 100).toFixed(1) + '%';
+        var cls = 'vital-bar ' + baseClass;
+        if (pct > hotAt) {
+          cls += ' is-hot';
+        } else if (pct > warnAt) {
+          cls += ' is-warm';
+        }
+        el.className = cls;
+      }
+
+      function renderVitals(data) {
+        var cpu = data && data.cpu ? data.cpu : {};
+        var mem = data && data.memory ? data.memory : {};
+
+        if (typeof cpu.loadPercent === 'number') {
+          els.cpuLoad.textContent = cpu.loadPercent.toFixed(1) + '%';
+          setBarLevel(els.cpuBar, 'vital-bar-cpu', cpu.loadPercent, 80, 92);
+        } else {
+          els.cpuLoad.textContent = '--%';
+          setBarLevel(els.cpuBar, 'vital-bar-cpu', 0, 80, 92);
+        }
+
+        if (typeof cpu.tempC === 'number') {
+          var temp = cpu.tempC;
+          els.cpuTemp.textContent = temp.toFixed(1) + '°C';
+          if (temp > 85) {
+            els.cpuTemp.className = 'vital-value temp-badge is-hot';
+          } else if (temp > 75) {
+            els.cpuTemp.className = 'vital-value temp-badge is-warm';
+          } else {
+            els.cpuTemp.className = 'vital-value temp-badge';
+          }
+          var tempPct = clamp(((temp - 20) / 80) * 100, 0, 100);
+          els.tempBar.style.width = tempPct.toFixed(1) + '%';
+          els.tempBar.className = 'vital-bar vital-bar-temp' +
+            (temp > 85 ? ' is-hot' : (temp > 75 ? ' is-warm' : ''));
+        } else {
+          els.cpuTemp.textContent = 'N/A';
+          els.cpuTemp.className = 'vital-value temp-badge is-muted';
+          els.tempBar.style.width = '0%';
+          els.tempBar.className = 'vital-bar vital-bar-temp';
+        }
+
+        if (typeof mem.usedGB === 'number' && typeof mem.totalGB === 'number' && typeof mem.usedPercent === 'number') {
+          els.memText.textContent =
+            mem.usedGB.toFixed(1) + ' / ' + mem.totalGB.toFixed(1) + ' GB (' + Math.round(mem.usedPercent) + '%)';
+          setBarLevel(els.memBar, 'vital-bar-mem', mem.usedPercent, 85, 95);
+        } else {
+          els.memText.textContent = '-- / -- GB (--%)';
+          setBarLevel(els.memBar, 'vital-bar-mem', 0, 85, 95);
+        }
+
+        els.dot.className = 'vitals-dot is-live';
+        if (data && data.timestamp) {
+          var dt = new Date(data.timestamp);
+          els.updated.textContent = isNaN(dt.getTime())
+            ? 'Live'
+            : dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        } else {
+          els.updated.textContent = 'Live';
+        }
+      }
+
+      function fetchVitals() {
+        if (inFlight) {
+          return;
+        }
+        inFlight = true;
+        lastFetchAt = Date.now();
+
+        var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        var timeoutId = controller ? setTimeout(function () { controller.abort(); }, FETCH_TIMEOUT_MS) : null;
+
+        fetch('/api/vitals', {
+          cache: 'no-store',
+          signal: controller ? controller.signal : undefined
+        })
+          .then(function (res) {
+            if (!res.ok) {
+              throw new Error('HTTP ' + res.status);
+            }
+            return res.json();
+          })
+          .then(function (data) {
+            renderVitals(data);
+          })
+          .catch(function () {
+            els.dot.className = 'vitals-dot is-error';
+            els.updated.textContent = 'Offline';
+          })
+          .finally(function () {
+            if (timeoutId) {
+              clearTimeout(timeoutId);
+            }
+            inFlight = false;
+          });
+      }
+
+      fetchVitals();
+
+      setInterval(function () {
+        if (!document.hidden) {
+          fetchVitals();
+        }
+      }, REFRESH_MS);
+
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && Date.now() - lastFetchAt >= REFRESH_MS) {
+          fetchVitals();
+        }
+      });
+    })();
+  </script>
 
 </body>
 </html>

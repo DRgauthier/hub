@@ -631,10 +631,103 @@ function stopPolling() {
   }
 }
 
+// --- Sibling static sites (relative to hub/ inside rgfamily_web/) ---
+const SIBLING_SITES = {
+  lgs: {
+    folder: 'littleguysimulator',
+    envVar: 'LGS_DIR',
+    subdomains: new Set(['lgs', 'littleguysimulator'])
+  },
+  chess: {
+    folder: 'chess',
+    envVar: 'CHESS_DIR',
+    subdomains: new Set(['chess'])
+  }
+};
+
+function resolveSiteDir(siteConfig) {
+  const custom = process.env[siteConfig.envVar];
+  const baseDir = custom
+    ? path.resolve(custom)
+    : path.resolve(__dirname, '..', siteConfig.folder);
+
+  if (fs.existsSync(path.join(baseDir, 'index.html'))) {
+    return baseDir;
+  }
+  const distDir = path.join(baseDir, 'dist');
+  if (fs.existsSync(path.join(distDir, 'index.html'))) {
+    return distDir;
+  }
+  const publicDir = path.join(baseDir, 'public');
+  if (fs.existsSync(path.join(publicDir, 'index.html'))) {
+    return publicDir;
+  }
+  return baseDir;
+}
+
+function createSiblingSiteMiddleware(siteConfig) {
+  const siteDir = resolveSiteDir(siteConfig);
+  const staticHandler = express.static(siteDir, {
+    dotfiles: 'ignore',
+    index: 'index.html'
+  });
+
+  const middleware = (req, res, next) => {
+    let cleanPath;
+    try {
+      cleanPath = decodeURIComponent(req.path || '');
+    } catch {
+      return res.status(400).send('Bad Request');
+    }
+
+    const segments = cleanPath.split('/').filter(Boolean);
+    if (
+      segments.some(
+        (s) =>
+          s.startsWith('.') ||
+          s === 'node_modules' ||
+          s === 'package.json' ||
+          s === 'package-lock.json' ||
+          s === 'server.js'
+      )
+    ) {
+      return res.status(404).send('Not Found');
+    }
+
+    return staticHandler(req, res, next);
+  };
+
+  middleware.siteDir = siteDir;
+  return middleware;
+}
+
 // --- Express App ---
 function createApp() {
   const app = express();
   app.disable('x-powered-by');
+
+  const siblingMiddlewares = {
+    lgs: createSiblingSiteMiddleware(SIBLING_SITES.lgs),
+    chess: createSiblingSiteMiddleware(SIBLING_SITES.chess)
+  };
+
+  // Host-based routing for sibling apps (e.g. lgs.rgfamily.app, chess.rgfamily.app)
+  app.use((req, res, next) => {
+    const rawHost = (req.headers.host || '').split(':')[0].toLowerCase();
+    const firstLabel = rawHost.split('.')[0];
+
+    if (SIBLING_SITES.lgs.subdomains.has(firstLabel)) {
+      return siblingMiddlewares.lgs(req, res, () => res.status(404).send('Not Found'));
+    }
+    if (SIBLING_SITES.chess.subdomains.has(firstLabel)) {
+      return siblingMiddlewares.chess(req, res, () => res.status(404).send('Not Found'));
+    }
+    return next();
+  });
+
+  // Subpath routing for direct access or local testing (/lgs/, /chess/)
+  app.use('/lgs', siblingMiddlewares.lgs);
+  app.use('/chess', siblingMiddlewares.chess);
 
   app.get('/api/vitals', (_req, res) => {
     res.set('Cache-Control', 'no-store');
@@ -690,6 +783,8 @@ if (require.main === module) {
 
   const server = app.listen(PORT, HOST, () => {
     console.log(`RG Family Hub listening on http://localhost:${PORT} (polling every ${POLL_INTERVAL_MS / 1000}s)`);
+    console.log(`  lgs   -> ${resolveSiteDir(SIBLING_SITES.lgs)}`);
+    console.log(`  chess -> ${resolveSiteDir(SIBLING_SITES.chess)}`);
   });
 
   const shutdown = () => {
